@@ -2,6 +2,12 @@ gasto1 = {"concepto": "Cafe", "importe": 1.5, "categoria": "ocio"}
 gasto2 = {"concepto": "Bus", "importe": 2.0, "categoria": "transporte"}
 gasto3 = {"concepto": "Farmacia", "importe": 10, "categoria": "fundamental"}
 
+def calcular_total(gastos):
+    total = 0
+    for i in gastos:
+        total += i["importe"]
+    return total
+
 gastos = []
 gastos.append(gasto1)
 gastos.append(gasto2)
@@ -15,8 +21,6 @@ print(gastos[1]["concepto"])
 for i in gastos:
     print(i["concepto"], i["importe"])
 
-total = 0
-for i in gastos:
-    total += i["importe"]
 
-print("Total: ", total)
+
+print("Total: ", calcular_total(gastos))
