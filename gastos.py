@@ -1,3 +1,6 @@
+import json
+import os
+
 def calcular_total(lista):
     total = 0
     for gasto in lista:
@@ -8,7 +11,17 @@ def anadir_gasto(lista, concepto, importe, categoria):
     gasto = {"concepto": concepto, "importe": importe, "categoria": categoria}
     lista.append(gasto)
 
-gastos = []
+def guardar_gastos(lista):
+    with open("gastos.json", "w") as archivo:
+        json.dump(lista, archivo)
+
+def cargar_gastos():
+    if os.path.exists("gastos.json"):
+        with open("gastos.json", "r") as archivo:
+            return json.load(archivo)
+    return[]
+
+gastos = cargar_gastos()
 
 while True:
     print("1. Anadir gasto")
@@ -21,6 +34,7 @@ while True:
         importe = float(input("Importe: "))
         categoria = input("Categoria: ").lower()
         anadir_gasto(gastos, concepto, importe, categoria)
+        guardar_gastos(gastos)
     elif opcion == "2":
         for gasto in gastos:
             print(gasto["concepto"], gasto["importe"], gasto["categoria"])
