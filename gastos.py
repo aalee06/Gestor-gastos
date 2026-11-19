@@ -8,6 +8,10 @@ def calcular_total(gastos):
         total += i["importe"]
     return total
 
+def anadir_gasto(lista , concepto , importe, categoria):
+    gasto = {"concepto": concepto, "importe": importe, "categoria": categoria}
+    lista.append(gasto)
+
 gastos = []
 gastos.append(gasto1)
 gastos.append(gasto2)
@@ -21,6 +25,10 @@ print(gastos[1]["concepto"])
 for i in gastos:
     print(i["concepto"], i["importe"])
 
+anadir_gasto(gastos, "Cine", 8.5 , "Ocio")
+anadir_gasto(gastos, "Mercadona", 12 , "Cena")
+anadir_gasto(gastos, "Steam", 60 , "Ocio")
 
+print(len(gastos))
 
 print("Total: ", calcular_total(gastos))
