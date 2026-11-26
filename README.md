@@ -7,6 +7,8 @@ Aplicacion que se encarga de gestionar los gastos esporadicos que vas realizando
 - Muestra todos los gastos realizados almacenados en un JSON
 - Muestra el conjunto de los importes agrupados por categorias
 - Nos permite abandonar la app
+- Nos permite borrar un gasto eligiendolo por su numero
+- Tiene control de errores y no permite poner tipos incorrectos en cada uno de los campos
 
 ## Cómo ejecutarlo
 - Necesario tener python 3 y lanzar el comando python gastos.py

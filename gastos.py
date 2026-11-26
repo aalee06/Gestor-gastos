@@ -38,13 +38,25 @@ while True:
     print("1. Anadir gasto")
     print("2. Ver gastos")
     print("3. Ver resumen por categoria")
-    print("4. Salir")
+    print("4. Borrar gasto")
+    print("5. Salir")
     opcion = input("Elige una opcion: ")
 
     if opcion == "1":
         concepto = input("Concepto: ")
-        importe = float(input("Importe: "))
-        categoria = input("Categoria: ").lower()
+        while True:
+            try:
+                importe = float(input("Importe: "))
+                break
+            except ValueError:
+                print("Eso no es un numero, prueba otra vez")
+        while True:
+            categoria = input("Categoria: ").lower()
+            if categoria != "":
+                break
+            else:
+                print("La categoria no puede estar vacia.")
+
         anadir_gasto(gastos, concepto, importe, categoria)
         guardar_gastos(gastos)
     elif opcion == "2":
@@ -56,6 +68,22 @@ while True:
         for categoria in resumen:
             print(categoria, resumen[categoria])
     elif opcion == "4":
+        if len(gastos) == 0:
+            print("No hay gastos que borrar")
+        else:
+            for i, gasto in enumerate(gastos, 1):
+                print(i, gasto["concepto"], gasto["importe"], gasto["categoria"])
+            try:
+                numero = int(input("Numero del gasto a borrar: "))
+                if 1 <= numero <= len(gastos):
+                    gastos.pop(numero - 1)
+                    guardar_gastos(gastos)
+                    print("Gasto borrado")
+                else:
+                    print("Ese numero no existe")
+            except ValueError:
+                print("Eso no es un numero")
+    elif opcion == "5":
         break
     else:
         print("Opcion no valida")
