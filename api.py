@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from fastapi.responses import FileResponse
 from gastos import cargar_gastos, total_por_categoria, anadir_gasto, guardar_gastos
 
 app = FastAPI()
@@ -36,3 +37,7 @@ def borrar_gasto(numero: int):
     gastos.pop(numero - 1)
     guardar_gastos(gastos)
     return {"mensaje": "Gasto borrado"}
+
+@app.get("/app")
+def pagina():
+    return FileResponse("index.html")

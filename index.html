@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxo</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --line: #262b36;
+    --text: #e8eaf0;
+    --muted: #8b93a7;
+    --accent: #5eead4;
+    --accent-dark: #0f1115;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 36px 20px 72px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-bottom: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 {
+    font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 14px; font-weight: 600;
+  }
+  .total { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; }
+  .total small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+  form { display: grid; gap: 10px; }
+  label { font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+  input {
+    background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; width: 100%;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--accent-dark); font-weight: 600; padding: 10px 14px;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.borrar {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; font-weight: 500; font-size: 0.8rem;
+  }
+  button.borrar:hover { color: var(--danger); border-color: var(--danger); filter: none; }
+
+  .barra-fila { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 0.9rem; }
+  .barra-fondo { background: var(--bg); border-radius: 99px; height: 8px; overflow: hidden; }
+  .barra { background: var(--accent); height: 100%; border-radius: 99px; }
+  .cat { text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 0.78rem; padding: 0 8px 8px 0; }
+  td { padding: 10px 8px 10px 0; border-top: 1px solid var(--line); }
+  td.num, th.num { text-align: right; padding-right: 12px; }
+  .vacio { color: var(--muted); padding: 8px 0; }
+
+  #aviso {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--danger); color: #1a0a0a; padding: 10px 16px; border-radius: 10px;
+    font-weight: 600; display: none; max-width: 90vw;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fluxo</h1>
+  <p class="sub">Interfaz sencilla sobre tu propia API.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Total gastado</h2>
+      <div class="total"><span id="total">0,00 €</span><small id="cuenta">0 gastos</small></div>
+    </section>
+
+    <section class="card">
+      <h2>Añadir gasto</h2>
+      <form id="formulario">
+        <label>Concepto <input id="concepto" required maxlength="80" placeholder="Pizza"></label>
+        <label>Importe (€) <input id="importe" type="number" step="0.01" min="0" required placeholder="9,50"></label>
+        <label>Categoría <input id="categoria" required maxlength="40" placeholder="comida"></label>
+        <button type="submit">Añadir</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Por categoría</h2>
+    <div id="resumen"></div>
+  </section>
+
+  <section class="card">
+    <h2>Gastos</h2>
+    <div id="lista"></div>
+  </section>
+</main>
+
+<div id="aviso" role="alert"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+  let temporizador;
+
+  function avisar(mensaje) {
+    const caja = $("aviso");
+    caja.textContent = mensaje;
+    caja.style.display = "block";
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => { caja.style.display = "none"; }, 3500);
+  }
+
+  async function api(ruta, opciones) {
+    const respuesta = await fetch(ruta, opciones);
+    if (!respuesta.ok) {
+      let detalle = "Error " + respuesta.status;
+      try {
+        const datos = await respuesta.json();
+        if (typeof datos.detail === "string") detalle = datos.detail;
+        else if (Array.isArray(datos.detail)) detalle = "Datos no válidos";
+      } catch (e) { /* respuesta sin JSON */ }
+      throw new Error(detalle);
+    }
+    return respuesta.json();
+  }
+
+  function pintarResumen(resumen) {
+    const caja = $("resumen");
+    caja.replaceChildren();
+    const entradas = Object.entries(resumen).sort((a, b) => b[1] - a[1]);
+    if (entradas.length === 0) {
+      const p = document.createElement("div");
+      p.className = "vacio";
+      p.textContent = "Todavía no hay datos.";
+      caja.appendChild(p);
+      return;
+    }
+    const maximo = Math.max(...entradas.map((e) => e[1]));
+    for (const [nombre, valor] of entradas) {
+      const fila = document.createElement("div");
+      fila.className = "barra-fila";
+
+      const cat = document.createElement("span");
+      cat.className = "cat";
+      cat.textContent = nombre;
+
+      const fondo = document.createElement("div");
+      fondo.className = "barra-fondo";
+      const barra = document.createElement("div");
+      barra.className = "barra";
+      barra.style.width = (maximo > 0 ? (valor / maximo) * 100 : 0) + "%";
+      fondo.appendChild(barra);
+
+      const cifra = document.createElement("span");
+      cifra.textContent = euros.format(valor);
+
+      fila.append(cat, fondo, cifra);
+      caja.appendChild(fila);
+    }
+  }
+
+  function pintarLista(gastos) {
+    const caja = $("lista");
+    caja.replaceChildren();
+    if (gastos.length === 0) {
+      const p = document.createElement("div");
+      p.className = "vacio";
+      p.textContent = "No hay gastos todavía. Añade el primero.";
+      caja.appendChild(p);
+      return;
+    }
+    const tabla = document.createElement("table");
+    const cabecera = tabla.createTHead().insertRow();
+    ["#", "Concepto", "Categoría", "Importe", ""].forEach((texto, i) => {
+      const th = document.createElement("th");
+      th.textContent = texto;
+      if (i === 3) th.className = "num";
+      cabecera.appendChild(th);
+    });
+    const cuerpo = tabla.createTBody();
+    gastos.forEach((g, i) => {
+      const fila = cuerpo.insertRow();
+      fila.insertCell().textContent = i + 1;
+      fila.insertCell().textContent = g.concepto;
+      const celdaCat = fila.insertCell();
+      celdaCat.textContent = g.categoria;
+      celdaCat.style.textTransform = "capitalize";
+      const celdaImp = fila.insertCell();
+      celdaImp.className = "num";
+      celdaImp.textContent = euros.format(g.importe);
+      const celdaBorrar = fila.insertCell();
+      const boton = document.createElement("button");
+      boton.className = "borrar";
+      boton.textContent = "Borrar";
+      boton.addEventListener("click", () => borrar(i + 1));
+      celdaBorrar.appendChild(boton);
+    });
+    caja.appendChild(tabla);
+  }
+
+  async function cargar() {
+    try {
+      const [gastos, resumen] = await Promise.all([api("/gastos"), api("/resumen")]);
+      const total = gastos.reduce((suma, g) => suma + g.importe, 0);
+      $("total").textContent = euros.format(total);
+      $("cuenta").textContent = gastos.length === 1 ? "1 gasto" : gastos.length + " gastos";
+      pintarResumen(resumen);
+      pintarLista(gastos);
+    } catch (e) {
+      avisar("No se pudo cargar: " + e.message);
+    }
+  }
+
+  async function borrar(numero) {
+    try {
+      await api("/gastos/" + numero, { method: "DELETE" });
+      await cargar();
+    } catch (e) {
+      avisar(e.message);
+    }
+  }
+
+  $("formulario").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const gasto = {
+      concepto: $("concepto").value.trim(),
+      importe: $("importe").valueAsNumber,
+      categoria: $("categoria").value.trim()
+    };
+    if (!gasto.concepto || !gasto.categoria || Number.isNaN(gasto.importe)) {
+      avisar("Rellena los tres campos");
+      return;
+    }
+    try {
+      await api("/gastos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(gasto)
+      });
+      $("formulario").reset();
+      $("concepto").focus();
+      await cargar();
+    } catch (e) {
+      avisar(e.message);
+    }
+  });
+
+  cargar();
+</script>
+</body>
+</html>
