@@ -16,3 +16,9 @@ Aplicacion que se encarga de gestionar los gastos esporadicos que vas realizando
 ## Proximos pasos
 - Pasar una API con FastAPI
 - Usar una base de datos 
+
+## API
+Arranca con `uvicorn api:app --reload` y abre `/docs`.
+- GET `/gastos`: lista los gastos
+- POST `/gastos`: añade un gasto
+- GET `/resumen`: total por categoría
