@@ -1,9 +1,7 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
+<html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluxo</title>
+<title>Gestor de gastos</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -74,7 +72,7 @@
 </head>
 <body>
 <main>
-  <h1>Fluxo</h1>
+  <h1>Gestor de gastos</h1>
   <p class="sub">Interfaz sencilla sobre tu propia API.</p>
 
   <div class="grid">
@@ -86,9 +84,9 @@
     <section class="card">
       <h2>Añadir gasto</h2>
       <form id="formulario">
-        <label>Concepto <input id="concepto" required maxlength="80" placeholder="Pizza"></label>
-        <label>Importe (€) <input id="importe" type="number" step="0.01" min="0" required placeholder="9,50"></label>
-        <label>Categoría <input id="categoria" required maxlength="40" placeholder="comida"></label>
+        <label>Concepto <input id="concepto" required="" maxlength="80" placeholder="Pizza"></label>
+        <label>Importe (€) <input id="importe" type="number" step="0.01" min="0" required="" placeholder="9,50"></label>
+        <label>Categoría <input id="categoria" required="" maxlength="40" placeholder="comida"></label>
         <button type="submit">Añadir</button>
       </form>
     </section>
@@ -105,7 +103,7 @@
   </section>
 </main>
 
-<div id="aviso" role="alert"></div>
+<div id="aviso" role="alert" style="display: none;">No se pudo cargar: Failed to fetch</div>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -202,7 +200,7 @@
       const boton = document.createElement("button");
       boton.className = "borrar";
       boton.textContent = "Borrar";
-      boton.addEventListener("click", () => borrar(i + 1));
+      boton.addEventListener("click", () => borrar(g.id));
       celdaBorrar.appendChild(boton);
     });
     caja.appendChild(tabla);
@@ -221,9 +219,9 @@
     }
   }
 
-  async function borrar(numero) {
+  async function borrar(idGasto) {
     try {
-      await api("/gastos/" + numero, { method: "DELETE" });
+      await api("/gastos/" + idGasto, { method: "DELETE" });
       await cargar();
     } catch (e) {
       avisar(e.message);
@@ -257,5 +255,6 @@
 
   cargar();
 </script>
-</body>
-</html>
+
+
+</body></html>

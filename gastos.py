@@ -1,11 +1,12 @@
-import json
-import os
+from db import listar_gastos, insertar_gasto, borrar_gasto
+
 
 def calcular_total(lista):
     total = 0
     for gasto in lista:
         total += gasto["importe"]
     return total
+
 
 def total_por_categoria(lista):
     resumen = {}
@@ -18,27 +19,8 @@ def total_por_categoria(lista):
             resumen[categoria] = importe
     return resumen
 
-def anadir_gasto(lista, concepto, importe, categoria):
-    gasto = {"concepto": concepto, "importe": importe, "categoria": categoria}
-    lista.append(gasto)
-
-def guardar_gastos(lista):
-    with open("gastos.json", "w") as archivo:
-        json.dump(lista, archivo)
-
-def cargar_gastos():
-    if os.path.exists("gastos.json"):
-        try:
-            with open("gastos.json", "r") as archivo:
-                return json.load(archivo)
-        except json.JSONDecodeError:
-            return []
-    return []
 
 def menu():
-
-    gastos = cargar_gastos()
-
     while True:
         print("1. Anadir gasto")
         print("2. Ver gastos")
@@ -62,35 +44,36 @@ def menu():
                 else:
                     print("La categoria no puede estar vacia.")
 
-            anadir_gasto(gastos, concepto, importe, categoria)
-            guardar_gastos(gastos)
+            insertar_gasto(concepto, importe, categoria)
         elif opcion == "2":
+            gastos = listar_gastos()
             for gasto in gastos:
                 print(gasto["concepto"], gasto["importe"], gasto["categoria"])
             print("Total:", calcular_total(gastos))
         elif opcion == "3":
-            resumen = total_por_categoria(gastos)
+            resumen = total_por_categoria(listar_gastos())
             for categoria in resumen:
                 print(categoria, resumen[categoria])
         elif opcion == "4":
+            gastos = listar_gastos()
             if len(gastos) == 0:
                 print("No hay gastos que borrar")
             else:
-                for i, gasto in enumerate(gastos, 1):
-                    print(i, gasto["concepto"], gasto["importe"], gasto["categoria"])
+                for gasto in gastos:
+                    print(gasto["id"], gasto["concepto"], gasto["importe"], gasto["categoria"])
                 try:
-                    numero = int(input("Numero del gasto a borrar: "))
-                    if 1 <= numero <= len(gastos):
-                        gastos.pop(numero - 1)
-                        guardar_gastos(gastos)
+                    id_gasto = int(input("Id del gasto a borrar: "))
+                    if borrar_gasto(id_gasto):
                         print("Gasto borrado")
                     else:
-                        print("Ese numero no existe")
+                        print("Ese id no existe")
                 except ValueError:
                     print("Eso no es un numero")
         elif opcion == "5":
             break
         else:
             print("Opcion no valida")
+
+
 if __name__ == "__main__":
     menu()
