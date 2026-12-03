@@ -58,7 +58,33 @@ def test_ver_un_gasto(client):
     assert respuesta.status_code == 200
     assert respuesta.json() == {"id": 1, "concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
 
-
 def test_ver_gasto_inexistente(client):
     respuesta = client.get("/gastos/99")
     assert respuesta.status_code == 404
+
+def test_editar_gasto(client):
+    client.post("/gastos", json={"concepto": "Pizza", "importe": 9.5, "categoria": "comida"})
+    respuesta = client.put(
+        "/gastos/1",
+        json={"concepto": "Pizza grande", "importe": 12, "categoria": "COMIDA"},
+    )
+    assert respuesta.status_code == 200
+    assert client.get("/gastos/1").json() == {
+        "id": 1, "concepto": "Pizza grande", "importe": 12.0, "categoria": "comida"
+    }
+
+def test_editar_gasto_inexistente(client):
+    respuesta = client.put(
+        "/gastos/99",
+        json={"concepto": "X", "importe": 1, "categoria": "otros"},
+    )
+    assert respuesta.status_code == 404
+
+
+def test_editar_importe_invalido(client):
+    client.post("/gastos", json={"concepto": "Pizza", "importe": 9.5, "categoria": "comida"})
+    respuesta = client.put(
+        "/gastos/1",
+        json={"concepto": "Pizza", "importe": "mucho", "categoria": "comida"},
+    )
+    assert respuesta.status_code == 422

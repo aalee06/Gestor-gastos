@@ -3,8 +3,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from gastos import total_por_categoria
-from db import listar_gastos, insertar_gasto, borrar_gasto, obtener_gasto
-
+from db import listar_gastos, insertar_gasto, borrar_gasto, obtener_gasto, actualizar_gasto
 app = FastAPI(title="Fluxo")
 
 
@@ -40,6 +39,11 @@ def crear_gasto(gasto: Gasto):
     insertar_gasto(gasto.concepto, gasto.importe, gasto.categoria.lower())
     return {"mensaje": "Gasto anadido"}
 
+@app.put("/gastos/{id_gasto}")
+def editar_gasto(id_gasto: int, gasto: Gasto):
+    if not actualizar_gasto(id_gasto, gasto.concepto, gasto.importe, gasto.categoria.lower()):
+        raise HTTPException(status_code=404, detail="Gasto no encontrado")
+    return {"mensaje": "Gasto actualizado"}
 
 @app.delete("/gastos/{id_gasto}")
 def eliminar_gasto(id_gasto: int):

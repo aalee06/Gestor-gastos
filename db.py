@@ -65,3 +65,15 @@ def obtener_gasto(id_gasto):
     if fila is None:
         return None
     return {"id": fila[0], "concepto": fila[1], "importe": fila[2], "categoria": fila[3]}
+
+def actualizar_gasto(id_gasto, concepto, importe, categoria):
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute(
+        "UPDATE gastos SET concepto = ?, importe = ?, categoria = ? WHERE id = ?",
+        (concepto, importe, categoria, id_gasto),
+    )
+    conexion.commit()
+    actualizado = cursor.rowcount > 0
+    conexion.close()
+    return actualizado
