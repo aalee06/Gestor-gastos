@@ -1,4 +1,6 @@
-<html lang="es"><head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestor de gastos</title>
@@ -51,6 +53,13 @@
     padding: 4px 10px; font-weight: 500; font-size: 0.8rem;
   }
   button.borrar:hover { color: var(--danger); border-color: var(--danger); filter: none; }
+  button.editar, button.secundario {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; font-weight: 500; font-size: 0.8rem;
+  }
+  button.editar:hover, button.secundario:hover { color: var(--text); border-color: var(--accent); filter: none; }
+  button.secundario { padding: 10px 14px; font-size: 0.95rem; }
+  .acciones { display: flex; gap: 6px; justify-content: flex-end; }
 
   .barra-fila { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 0.9rem; }
   .barra-fondo { background: var(--bg); border-radius: 99px; height: 8px; overflow: hidden; }
@@ -82,12 +91,13 @@
     </section>
 
     <section class="card">
-      <h2>Añadir gasto</h2>
+      <h2 id="titulo-form">Añadir gasto</h2>
       <form id="formulario">
-        <label>Concepto <input id="concepto" required="" maxlength="80" placeholder="Pizza"></label>
-        <label>Importe (€) <input id="importe" type="number" step="0.01" min="0" required="" placeholder="9,50"></label>
-        <label>Categoría <input id="categoria" required="" maxlength="40" placeholder="comida"></label>
-        <button type="submit">Añadir</button>
+        <label>Concepto <input id="concepto" required maxlength="80" placeholder="Pizza"></label>
+        <label>Importe (€) <input id="importe" type="number" step="0.01" min="0" required placeholder="9,50"></label>
+        <label>Categoría <input id="categoria" required maxlength="40" placeholder="comida"></label>
+        <button type="submit" id="boton-form">Añadir</button>
+        <button type="button" id="cancelar" class="secundario" style="display:none">Cancelar</button>
       </form>
     </section>
   </div>
@@ -103,7 +113,7 @@
   </section>
 </main>
 
-<div id="aviso" role="alert" style="display: none;">No se pudo cargar: Failed to fetch</div>
+<div id="aviso" role="alert"></div>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -196,12 +206,20 @@
       const celdaImp = fila.insertCell();
       celdaImp.className = "num";
       celdaImp.textContent = euros.format(g.importe);
-      const celdaBorrar = fila.insertCell();
+      const celdaAcciones = fila.insertCell();
+      const acciones = document.createElement("div");
+      acciones.className = "acciones";
+      const botonEditar = document.createElement("button");
+      botonEditar.className = "editar";
+      botonEditar.textContent = "Editar";
+      botonEditar.addEventListener("click", () => empezarEdicion(g));
       const boton = document.createElement("button");
       boton.className = "borrar";
       boton.textContent = "Borrar";
       boton.addEventListener("click", () => borrar(g.id));
-      celdaBorrar.appendChild(boton);
+      acciones.appendChild(botonEditar);
+      acciones.appendChild(boton);
+      celdaAcciones.appendChild(acciones);
     });
     caja.appendChild(tabla);
   }
@@ -219,9 +237,33 @@
     }
   }
 
+  let editandoId = null;
+
+  function empezarEdicion(g) {
+    editandoId = g.id;
+    $("concepto").value = g.concepto;
+    $("importe").value = g.importe;
+    $("categoria").value = g.categoria;
+    $("titulo-form").textContent = "Editar gasto";
+    $("boton-form").textContent = "Guardar cambios";
+    $("cancelar").style.display = "";
+    $("concepto").focus();
+  }
+
+  function terminarEdicion() {
+    editandoId = null;
+    $("formulario").reset();
+    $("titulo-form").textContent = "Añadir gasto";
+    $("boton-form").textContent = "Añadir";
+    $("cancelar").style.display = "none";
+  }
+
+  $("cancelar").addEventListener("click", terminarEdicion);
+
   async function borrar(idGasto) {
     try {
       await api("/gastos/" + idGasto, { method: "DELETE" });
+      if (editandoId === idGasto) terminarEdicion();
       await cargar();
     } catch (e) {
       avisar(e.message);
@@ -240,12 +282,13 @@
       return;
     }
     try {
-      await api("/gastos", {
-        method: "POST",
+      const ruta = editandoId === null ? "/gastos" : "/gastos/" + editandoId;
+      await api(ruta, {
+        method: editandoId === null ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(gasto)
       });
-      $("formulario").reset();
+      terminarEdicion();
       $("concepto").focus();
       await cargar();
     } catch (e) {
@@ -255,6 +298,5 @@
 
   cargar();
 </script>
-
-
-</body></html>
+</body>
+</html>
