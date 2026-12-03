@@ -1,24 +1,95 @@
-# Gestor-gastos
+# Fluxo
 
-Aplicacion que se encarga de gestionar los gastos esporadicos que vas realizando.
+Gestor de gastos personal hecho con Python. Empezó como un programa de consola y ahora tiene una API con FastAPI, base de datos SQLite, tests automáticos y una interfaz web sencilla.
+
+Proyecto de aprendizaje: lo voy construyendo paso a paso mientras aprendo backend con Python.
 
 ## Qué hace
-- Añade gastos que vayas realizando , incluyendo el concepto , importe y categoria
-- Muestra todos los gastos realizados almacenados en un JSON
-- Muestra el conjunto de los importes agrupados por categorias
-- Nos permite abandonar la app
-- Nos permite borrar un gasto eligiendolo por su numero
-- Tiene control de errores y no permite poner tipos incorrectos en cada uno de los campos
+
+- Añade gastos con concepto, importe y categoría
+- Lista los gastos y calcula el total
+- Resume lo gastado por categoría
+- Borra gastos
+- Expone todo esto mediante una API REST
+- Incluye una interfaz web en `/app`
+
+## Tecnologías
+
+- Python
+- FastAPI + Uvicorn
+- Pydantic (validación de datos)
+- SQLite (base de datos)
+- pytest (tests)
 
 ## Cómo ejecutarlo
-- Necesario tener python 3 y lanzar el comando python gastos.py
 
-## Proximos pasos
-- Pasar una API con FastAPI
-- Usar una base de datos 
+Instala las dependencias:
 
-## API
-Arranca con `uvicorn api:app --reload` y abre `/docs`.
-- GET `/gastos`: lista los gastos
-- POST `/gastos`: añade un gasto
-- GET `/resumen`: total por categoría
+```
+pip install fastapi uvicorn pytest httpx
+```
+
+### API y web
+
+```
+uvicorn api:app --reload
+```
+
+- Documentación interactiva: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8000/app
+
+La base de datos `gastos.db` se crea sola la primera vez.
+
+### Versión de consola
+
+```
+python gastos.py
+```
+
+## Endpoints de la API
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/` | Comprueba que la API funciona |
+| GET | `/gastos` | Lista todos los gastos |
+| POST | `/gastos` | Añade un gasto |
+| DELETE | `/gastos/{id}` | Borra un gasto por su id |
+| GET | `/resumen` | Total gastado por categoría |
+
+Ejemplo de gasto para `POST /gastos`:
+
+```json
+{"concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
+```
+
+## Tests
+
+```
+pytest
+```
+
+Los tests de la API usan una base de datos temporal, así que no tocan los datos reales.
+
+## Estructura
+
+- `api.py`: endpoints de la API
+- `db.py`: acceso a la base de datos SQLite
+- `gastos.py`: lógica de gastos y versión de consola
+- `index.html`: interfaz web
+- `test_api.py`, `test_gastos.py`: tests
+
+## Historial de cambios
+
+- Versión de consola con menú
+- API con FastAPI y validación con Pydantic
+- Tests automáticos con pytest
+- Migración del almacenamiento de archivos JSON a SQLite
+- Interfaz web
+
+## Próximos pasos
+
+- Migrar también la versión de consola a SQLite
+- Usar el id del gasto en la interfaz web
+- Dockerizar el proyecto
+- Añadir autenticación
+- Conectar un agente de IA que use la API como herramienta

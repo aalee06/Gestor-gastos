@@ -22,7 +22,7 @@ def test_crear_gasto(client):
     )
     assert respuesta.status_code == 200
     assert client.get("/gastos").json() == [
-        {"concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
+        {"id": 1, "concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
     ]
 
 

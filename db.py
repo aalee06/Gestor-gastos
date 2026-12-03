@@ -1,0 +1,54 @@
+import sqlite3
+
+NOMBRE_DB = "gastos.db"
+
+
+def conectar():
+    conexion = sqlite3.connect(NOMBRE_DB)
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS gastos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            concepto TEXT NOT NULL,
+            importe REAL NOT NULL,
+            categoria TEXT NOT NULL
+        )
+    """)
+    return conexion
+
+
+def listar_gastos():
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT id, concepto, importe, categoria FROM gastos")
+    filas = cursor.fetchall()
+    conexion.close()
+
+    gastos = []
+    for fila in filas:
+        gastos.append({
+            "id": fila[0],
+            "concepto": fila[1],
+            "importe": fila[2],
+            "categoria": fila[3],
+        })
+    return gastos
+
+
+def insertar_gasto(concepto, importe, categoria):
+    conexion = conectar()
+    conexion.execute(
+        "INSERT INTO gastos (concepto, importe, categoria) VALUES (?, ?, ?)",
+        (concepto, importe, categoria),
+    )
+    conexion.commit()
+    conexion.close()
+
+
+def borrar_gasto(id_gasto):
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("DELETE FROM gastos WHERE id = ?", (id_gasto,))
+    conexion.commit()
+    borrado = cursor.rowcount > 0
+    conexion.close()
+    return borrado
