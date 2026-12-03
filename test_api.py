@@ -51,3 +51,14 @@ def test_resumen(client):
     client.post("/gastos", json={"concepto": "Cine", "importe": 8.5, "categoria": "ocio"})
     client.post("/gastos", json={"concepto": "Bus", "importe": 2.0, "categoria": "transporte"})
     assert client.get("/resumen").json() == {"ocio": 10.0, "transporte": 2.0}
+
+def test_ver_un_gasto(client):
+    client.post("/gastos", json={"concepto": "Pizza", "importe": 9.5, "categoria": "comida"})
+    respuesta = client.get("/gastos/1")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"id": 1, "concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
+
+
+def test_ver_gasto_inexistente(client):
+    respuesta = client.get("/gastos/99")
+    assert respuesta.status_code == 404

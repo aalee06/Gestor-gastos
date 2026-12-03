@@ -52,3 +52,16 @@ def borrar_gasto(id_gasto):
     borrado = cursor.rowcount > 0
     conexion.close()
     return borrado
+
+def obtener_gasto(id_gasto):
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute(
+        "SELECT id, concepto, importe, categoria FROM gastos WHERE id = ?",
+        (id_gasto,),
+    )
+    fila = cursor.fetchone()
+    conexion.close()
+    if fila is None:
+        return None
+    return {"id": fila[0], "concepto": fila[1], "importe": fila[2], "categoria": fila[3]}
