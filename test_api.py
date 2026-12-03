@@ -1,0 +1,53 @@
+import pytest
+from fastapi.testclient import TestClient
+from api import app
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    return TestClient(app)
+
+
+def test_lista_vacia(client):
+    respuesta = client.get("/gastos")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == []
+
+
+def test_crear_gasto(client):
+    respuesta = client.post(
+        "/gastos",
+        json={"concepto": "Pizza", "importe": 9.5, "categoria": "COMIDA"},
+    )
+    assert respuesta.status_code == 200
+    assert client.get("/gastos").json() == [
+        {"concepto": "Pizza", "importe": 9.5, "categoria": "comida"}
+    ]
+
+
+def test_importe_invalido(client):
+    respuesta = client.post(
+        "/gastos",
+        json={"concepto": "x", "importe": "abc", "categoria": "y"},
+    )
+    assert respuesta.status_code == 422
+
+
+def test_borrar_gasto(client):
+    client.post("/gastos", json={"concepto": "Cafe", "importe": 1.5, "categoria": "ocio"})
+    respuesta = client.delete("/gastos/1")
+    assert respuesta.status_code == 200
+    assert client.get("/gastos").json() == []
+
+
+def test_borrar_gasto_que_no_existe(client):
+    respuesta = client.delete("/gastos/99")
+    assert respuesta.status_code == 404
+
+
+def test_resumen(client):
+    client.post("/gastos", json={"concepto": "Cafe", "importe": 1.5, "categoria": "ocio"})
+    client.post("/gastos", json={"concepto": "Cine", "importe": 8.5, "categoria": "ocio"})
+    client.post("/gastos", json={"concepto": "Bus", "importe": 2.0, "categoria": "transporte"})
+    assert client.get("/resumen").json() == {"ocio": 10.0, "transporte": 2.0}

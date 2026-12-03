@@ -25,7 +25,7 @@ def resumen():
 @app.post("/gastos")
 def crear_gasto(gasto: Gasto):
     gastos = cargar_gastos()
-    anadir_gasto(gastos, gasto.concepto, gasto.importe, gasto.categoria)
+    anadir_gasto(gastos, gasto.concepto, gasto.importe, gasto.categoria.lower())
     guardar_gastos(gastos)
     return {"mensaje": "Gasto anadido"}
 
