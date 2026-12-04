@@ -13,6 +13,13 @@ def conectar():
             categoria TEXT NOT NULL
         )
     """)
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL UNIQUE,
+            hash_contrasena TEXT NOT NULL
+        )
+    """)
     return conexion
 
 
@@ -77,3 +84,31 @@ def actualizar_gasto(id_gasto, concepto, importe, categoria):
     actualizado = cursor.rowcount > 0
     conexion.close()
     return actualizado
+
+def crear_usuario(email, hash_contrasena):
+    conexion = conectar()
+    try:
+        conexion.execute(
+            "INSERT INTO usuarios (email, hash_contrasena) VALUES (?, ?)",
+            (email, hash_contrasena),
+        )
+        conexion.commit()
+        creado = True
+    except sqlite3.IntegrityError:
+        creado = False
+    conexion.close()
+    return creado
+
+
+def obtener_usuario_por_email(email):
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute(
+        "SELECT id, email, hash_contrasena FROM usuarios WHERE email = ?",
+        (email,),
+    )
+    fila = cursor.fetchone()
+    conexion.close()
+    if fila is None:
+        return None
+    return {"id": fila[0], "email": fila[1], "hash_contrasena": fila[2]}

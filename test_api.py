@@ -88,3 +88,27 @@ def test_editar_importe_invalido(client):
         json={"concepto": "Pizza", "importe": "mucho", "categoria": "comida"},
     )
     assert respuesta.status_code == 422
+
+def test_registro(client):
+    respuesta = client.post("/registro", json={"email": "Ana@Correo.com", "contrasena": "clave12345"})
+    assert respuesta.status_code == 201
+
+
+def test_registro_guarda_hash_no_la_contrasena(client):
+    from db import obtener_usuario_por_email
+    client.post("/registro", json={"email": "ana@correo.com", "contrasena": "clave12345"})
+    usuario = obtener_usuario_por_email("ana@correo.com")
+    assert usuario["hash_contrasena"] != "clave12345"
+    assert usuario["hash_contrasena"].startswith("$2")
+
+
+def test_registro_email_repetido(client):
+    datos = {"email": "ana@correo.com", "contrasena": "clave12345"}
+    client.post("/registro", json=datos)
+    respuesta = client.post("/registro", json=datos)
+    assert respuesta.status_code == 409
+
+
+def test_registro_contrasena_corta(client):
+    respuesta = client.post("/registro", json={"email": "ana@correo.com", "contrasena": "123"})
+    assert respuesta.status_code == 422
