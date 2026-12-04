@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from api import app
+from auth import leer_token
 
 
 @pytest.fixture
@@ -112,3 +113,37 @@ def test_registro_email_repetido(client):
 def test_registro_contrasena_corta(client):
     respuesta = client.post("/registro", json={"email": "ana@correo.com", "contrasena": "123"})
     assert respuesta.status_code == 422
+
+def registrar_ana(client):
+    client.post("/registro", json={"email": "ana@correo.com", "contrasena": "clave12345"})
+
+
+def test_login_correcto(client):
+    registrar_ana(client)
+    respuesta = client.post("/login", json={"email": "ana@correo.com", "contrasena": "clave12345"})
+    assert respuesta.status_code == 200
+    datos = respuesta.json()
+    assert datos["token_type"] == "bearer"
+    assert leer_token(datos["access_token"]) == "ana@correo.com"
+
+
+def test_login_contrasena_incorrecta(client):
+    registrar_ana(client)
+    respuesta = client.post("/login", json={"email": "ana@correo.com", "contrasena": "otraclave99"})
+    assert respuesta.status_code == 401
+
+
+def test_login_email_inexistente(client):
+    respuesta = client.post("/login", json={"email": "nadie@correo.com", "contrasena": "clave12345"})
+    assert respuesta.status_code == 401
+
+
+def test_login_mismo_error_para_email_y_contrasena(client):
+    registrar_ana(client)
+    mala_contrasena = client.post("/login", json={"email": "ana@correo.com", "contrasena": "otraclave99"})
+    mal_email = client.post("/login", json={"email": "nadie@correo.com", "contrasena": "clave12345"})
+    assert mala_contrasena.json() == mal_email.json()
+
+
+def test_token_falso_no_se_acepta():
+    assert leer_token("esto.no.es-un-token") is None
