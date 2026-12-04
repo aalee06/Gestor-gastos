@@ -93,3 +93,23 @@ Los tests de la API usan una base de datos temporal, así que no tocan los datos
 - Dockerizar el proyecto
 - Añadir autenticación
 - Conectar un agente de IA que use la API como herramienta
+
+## Ejecutar con Docker
+
+Con Docker instalado no hace falta instalar Python ni las librerías.
+
+Construir la imagen:
+
+```
+docker build -t fluxo .
+```
+
+Arrancar el contenedor:
+
+```
+docker run -p 8000:8000 -v fluxo-datos:/data fluxo
+```
+
+Abre http://127.0.0.1:8000/app.
+
+El volumen `fluxo-datos` guarda la base de datos fuera del contenedor, así que los gastos se conservan aunque lo pares o lo borres.
