@@ -1,7 +1,7 @@
+import os
 import sqlite3
 
-NOMBRE_DB = "gastos.db"
-
+NOMBRE_DB = os.environ.get("FLUXO_DB", "gastos.db")
 
 def conectar():
     conexion = sqlite3.connect(NOMBRE_DB)
